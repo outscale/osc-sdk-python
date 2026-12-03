@@ -188,7 +188,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Typed request and response models under `osc_sdk_python.generated.*` are exposed on `AsyncClient` with snake_case names such as `await client.osc.read_vms(...)`. Raw calls such as `await client.osc.raw("ReadVms", **params)` are also available when you need an untyped escape hatch.
+Typed request and response models under `osc_sdk_python.generated.*` are exposed on `AsyncClient` with snake_case names such as `await client.osc.read_vms(...)`.
 
 ### Multi-Service Client
 
@@ -313,7 +313,6 @@ Some example topics covered in `docs/examples.md`:
 * Listing VMs and volumes
 * Async usage with `AsyncClient`
 * Using profiles and regions
-* Raw calls with `client.osc.raw("ActionName", **params)`
 * Enabling and reading logs
 
 ---

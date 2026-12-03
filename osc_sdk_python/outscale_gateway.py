@@ -93,9 +93,6 @@ class OpenAPIActionAPI:
     def password(self):
         return self.call.profile.password
 
-    async def raw(self, action_name, **kwargs):
-        return await self.call.api(action_name, service=self.service, **kwargs)
-
     async def __aenter__(self):
         return self
 

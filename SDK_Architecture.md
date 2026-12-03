@@ -75,15 +75,6 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Async clients also keep raw calls where needed:
-
-```python
-from osc_sdk_python import AsyncClient
-
-async with AsyncClient(profile="default") as client:
-    response = await client.osc.raw("ReadVms")
-```
-
 ### Gateway Compatibility
 
 The package exports `AsyncGateway` as an alias for the async OSC service client. `AsyncClient` is the preferred public entry point for multi-service support.
@@ -94,7 +85,7 @@ The package exports `AsyncGateway` as an alias for the async OSC service client.
 User code
   -> AsyncClient
   -> service namespace: osc, oks, ...
-  -> generated typed method or raw("ActionName", ...)
+  -> generated typed method
   -> RequestSpec
   -> shared runtime call layer
   -> httpx transport
@@ -182,20 +173,7 @@ AsyncOksGateway
 
 This is why async operations can expose typed snake_case methods such as `read_vms` and `list_projects`.
 
-## 6. Raw escape hatch
-
-The gateway no longer loads OpenAPI YAML at runtime. For untyped calls, use `raw()` on the service client:
-
-```text
-await client.osc.raw("ReadVms", Filters={...})
-  -> AsyncCall.api("ReadVms", service="api", ...)
-  -> POST /ReadVms
-  -> return decoded JSON dict
-```
-
-`raw()` does not validate parameters client-side. Prefer generated typed methods for IDE support and Pydantic validation.
-
-## 7. Async Typed Layer
+## 6. Async Typed Layer
 
 The async typed layer is generated under `osc_sdk_python.generated.<service>`.
 
@@ -229,7 +207,7 @@ projects = await client.oks.list_projects(ListProjectsRequest())
 
 This design gives async users typed responses such as `response.vms` and `vm.vm_id` instead of only raw dictionaries.
 
-## 8. Generator Architecture
+## 7. Generator Architecture
 
 The generator converts service OpenAPI files into Python source code.
 
@@ -291,8 +269,6 @@ client.osc.read_vms(ReadVmsRequest(...))
   -> RequestSpec(service="api", method="POST", path="/ReadVms", json_body=<request>)
   -> typed ReadVmsResponse
 ```
-
-Untyped action calls can still use `await client.osc.raw("ReadVms", ...)` when needed.
 
 ### 9.2 REST/Path-Style OpenAPI
 
@@ -356,7 +332,7 @@ The rule remains: fix the spec input, overlay, or generator. Do not manually edi
 
 ## 12. Runtime Request Flow
 
-Typed methods and `raw()` both use `RequestSpec` to describe the HTTP request.
+Generated typed methods use `RequestSpec` to describe the HTTP request.
 
 ```text
 RequestSpec
@@ -483,7 +459,6 @@ Testing should cover:
 
 - Async typed OSC operations (generated `snake_case` methods and Pydantic models).
 - Async typed OKS operations.
-- Raw async OSC calls via `client.osc.raw("ActionName", ...)` when an untyped escape hatch is needed.
 - Client lifecycle and context managers.
 - Profile loading and endpoint resolution.
 - Authentication behavior.
@@ -544,7 +519,7 @@ Compatibility rules:
 
 The OUTSCALE Python SDK V2 is an async-first, generated, typed, multi-service SDK.
 
-`AsyncClient` is the primary interface and exposes typed snake_case operations generated from OpenAPI, such as `client.osc.read_vms(...)` and `client.oks.list_projects(...)`. Untyped `raw("ActionName", ...)` remains available on OSC service clients when needed.
+`AsyncClient` is the primary interface and exposes typed snake_case operations generated from OpenAPI, such as `client.osc.read_vms(...)` and `client.oks.list_projects(...)`.
 
 The generator supports both OSC action-style OpenAPI and REST/path-style OpenAPI by normalizing them into a shared intermediate representation. The runtime then applies common configuration, endpoint resolution, authentication, retries, rate limiting, logging, error handling, and httpx transport behavior across all services.
 

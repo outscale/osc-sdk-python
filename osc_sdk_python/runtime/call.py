@@ -139,16 +139,6 @@ class AsyncCall:
             ) from error
         return _decode_json_response(response)
 
-    async def api(self, action, service="api", **data):
-        return await self.request(
-            RequestSpec(
-                service=service,
-                method="POST",
-                path="/" + action,
-                json_body=data,
-            )
-        )
-
     async def close(self):
         if self.client:
             await self.client.aclose()

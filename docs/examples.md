@@ -45,10 +45,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Calling actions:
-
-* **Typed methods**: `await client.osc.read_vms(...)`, `await client.osc.create_vms(...)`, etc.
-* **Raw calls**: `await client.osc.raw("ActionName", **params)`
+Calling actions: use generated typed methods such as `await client.osc.read_vms(...)` and `await client.osc.create_vms(...)`.
 
 Typed request and response models under `osc_sdk_python.generated.*` are exposed on `AsyncClient` with snake_case operation names.
 
@@ -69,15 +66,6 @@ async def main():
         )
         result = await client.osc.create_vms(
             CreateVmsRequest(image_id="ami-3e158364", vm_type="tinav4.c2r4")
-        )
-
-        result = await client.osc.raw("ReadVms")
-        result = await client.osc.raw(
-            "CreateVms",
-            ImageId="ami-xx",
-            BlockDeviceMappings=[{"/dev/sda1": {"Size": 10}}],
-            SecurityGroupIds=["sg-aaa", "sg-bbb"],
-            Wrong="wrong",
         )
 
 
@@ -158,7 +146,7 @@ if __name__ == "__main__":
 
     async def main():
         async with AsyncClient(profile="profile_1") as client:
-            result = await client.osc.raw("ReadVms")
+            result = await client.osc.read_vms()
             print(result)
 
     asyncio.run(main())
