@@ -247,6 +247,14 @@ class PathOperationAdapter:
             models.append(Model(class_name(schema_name), fields))
         return models
 
+    def collect_models(self, operations: list[Operation]) -> dict[str, Model]:
+        models: dict[str, Model] = {}
+        for model in self.schema_models():
+            models[model.name] = model
+        for operation in operations:
+            models.setdefault(operation.request_model.name, operation.request_model)
+        return models
+
     def _body_schema(
         self, operation: dict[str, Any]
     ) -> tuple[dict[str, Any] | None, bool]:

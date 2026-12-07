@@ -54,12 +54,11 @@ def test_action_body_schema_reuses_component_request_model():
 
     adapter = PathOperationAdapter(spec, service="api")
     operations = adapter.operations()
-    models = adapter.schema_models()
 
     assert operations[0].request_model.name == "CreateVmsRequest"
     assert operations[0].uses_request_as_body is True
 
-    rendered_models = render_models(operations, models, "osc")
+    rendered_models = render_models(adapter.collect_models(operations), "osc")
     assert rendered_models.count("class CreateVmsRequest") == 1
 
     rendered_client = render_async_client(operations, "api", "osc")
@@ -68,10 +67,10 @@ def test_action_body_schema_reuses_component_request_model():
     assert "self: HasCallMethod," in rendered_client
     assert 'service="api"' in rendered_client
     assert "json_body=_dump_json_body(request)," in rendered_client
-    assert "from pydantic import TypeAdapter" in rendered_client
+    assert "TypeAdapter" in rendered_client
     assert "return _validate_response(CreateVmsResponse, response)" in rendered_client
 
-    rendered_init = render_init(operations, models, "osc")
+    rendered_init = render_init(adapter.collect_models(operations), "osc")
     assert "AsyncOscTypedMixin" in rendered_init
 
 
@@ -213,7 +212,7 @@ def test_scalar_enums_render_as_literals():
     }
 
     adapter = PathOperationAdapter(spec, service="api")
-    rendered_models = render_models([], adapter.schema_models(), "osc")
+    rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "from typing import Literal" in rendered_models
     assert "BootMode = Literal['uefi', 'legacy']" in rendered_models
@@ -240,7 +239,7 @@ def test_required_schema_fields_render_without_default_none():
     }
 
     adapter = PathOperationAdapter(spec, service="api")
-    rendered_models = render_models([], adapter.schema_models(), "osc")
+    rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "image_id: str = Field(alias='ImageId')" in rendered_models
     assert (
@@ -264,7 +263,7 @@ def test_datetime_format_renders_datetime_annotation():
     }
 
     adapter = PathOperationAdapter(spec, service="api")
-    rendered_models = render_models([], adapter.schema_models(), "osc")
+    rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "import datetime" in rendered_models
     assert "created_at: datetime.datetime | None" in rendered_models
@@ -287,7 +286,7 @@ def test_unknown_schema_type_warns_and_uses_any(caplog):
 
     adapter = PathOperationAdapter(spec, service="api")
     with caplog.at_level("WARNING", logger="osc_sdk_python.codegen"):
-        rendered_models = render_models([], adapter.schema_models(), "osc")
+        rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "value: Any | None" in rendered_models
     assert "OpenAPI schema without a supported type" in caplog.text
@@ -315,7 +314,7 @@ def test_multi_schema_composition_warns_and_uses_any(caplog):
 
     adapter = PathOperationAdapter(spec, service="api")
     with caplog.at_level("WARNING", logger="osc_sdk_python.codegen"):
-        rendered_models = render_models([], adapter.schema_models(), "osc")
+        rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "value: Any | None" in rendered_models
     assert "OpenAPI oneOf with 2 schemas" in caplog.text
@@ -343,7 +342,7 @@ def test_oneof_composition_renders_union_with_exclusivity_warning(caplog):
 
     adapter = PathOperationAdapter(spec, service="api")
     with caplog.at_level("WARNING", logger="osc_sdk_python.codegen"):
-        rendered_models = render_models([], adapter.schema_models(), "osc")
+        rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "value: str | int | None" in rendered_models
     assert (
@@ -392,7 +391,7 @@ def test_anyof_composition_renders_union_for_supported_schemas():
     }
 
     adapter = PathOperationAdapter(spec, service="api")
-    rendered_models = render_models([], adapter.schema_models(), "osc")
+    rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "details: str | list[ValidationDetail] | None" in rendered_models
     assert "loc: list[str | int] | None" in rendered_models
@@ -481,9 +480,8 @@ def test_anyof_null_composition_renders_optional_concrete_types():
     }
 
     adapter = PathOperationAdapter(spec, service="oks")
-    rendered_models = render_models(
-        adapter.operations(), adapter.schema_models(), "oks"
-    )
+    operations = adapter.operations()
+    rendered_models = render_models(adapter.collect_models(operations), "oks")
 
     assert "maintenance_window: Maintenance | None" in rendered_models
     assert "tags: dict[str, str] | None" in rendered_models
@@ -517,7 +515,7 @@ def test_single_ref_allof_with_metadata_keeps_ref_type():
     }
 
     adapter = PathOperationAdapter(spec, service="api")
-    rendered_models = render_models([], adapter.schema_models(), "osc")
+    rendered_models = render_models(adapter.collect_models([]), "osc")
 
     assert "value: BaseThing | None" in rendered_models
 

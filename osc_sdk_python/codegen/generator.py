@@ -1,7 +1,6 @@
 import argparse
 import re
 import subprocess
-from collections.abc import Iterable
 from pathlib import Path
 
 from .adapters import PathOperationAdapter
@@ -72,24 +71,13 @@ def _render_model(model: Model) -> str:
     return "\n".join(lines)
 
 
-def render_models(
-    operations: Iterable[Operation],
-    schema_models: Iterable[Model],
-    package_name: str,
-) -> str:
-    schema_models = list(schema_models)
-    schema_model_names = {model.name for model in schema_models}
-    models = [_render_model(model) for model in schema_models]
-    models.extend(
-        _render_model(operation.request_model)
-        for operation in operations
-        if operation.request_model.name not in schema_model_names
-    )
+def render_models(models: dict[str, Model], package_name: str) -> str:
+    rendered = [_render_model(model) for model in models.values()]
     typing_imports = ["Literal"]
-    if any(re.search(r"\bAny\b", model) for model in models):
+    if any(re.search(r"\bAny\b", model) for model in rendered):
         typing_imports.insert(0, "Any")
     datetime_import = ""
-    if any("datetime.datetime" in model for model in models):
+    if any("datetime.datetime" in model for model in rendered):
         datetime_import = "import datetime\n\n"
 
     return (
@@ -102,7 +90,7 @@ def render_models(
         + "from pydantic import BaseModel, ConfigDict, Field\n\n\n"
         + "class GeneratedModel(BaseModel):\n"
         + '    model_config = ConfigDict(populate_by_name=True, extra="allow")\n\n\n'
-        + "\n\n".join(models)
+        + "\n\n".join(rendered)
         + "\n"
     )
 
@@ -265,15 +253,8 @@ def render_async_client(
     return "\n".join(lines)
 
 
-def render_init(
-    operations: list[Operation],
-    schema_models: list[Model],
-    package_name: str,
-) -> str:
-    model_names = sorted(
-        {model.name for model in schema_models}
-        | {operation.request_model.name for operation in operations}
-    )
+def render_init(models: dict[str, Model], package_name: str) -> str:
+    model_names = sorted(models)
     mixin_name = _mixin_name(package_name)
     lines = [
         '"""Generated typed SDK exports.',
@@ -325,18 +306,14 @@ def generate(
     spec = load_spec(spec_path, skip_overlay=skip_overlay)
     adapter = PathOperationAdapter(spec, service=service)
     operations = adapter.operations()
-    schema_models = adapter.schema_models()
+    models = adapter.collect_models(operations)
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "models.py").write_text(
-        render_models(operations, schema_models, package_name)
-    )
+    (output_dir / "models.py").write_text(render_models(models, package_name))
     (output_dir / "async_client.py").write_text(
         render_async_client(operations, service, package_name)
     )
-    (output_dir / "__init__.py").write_text(
-        render_init(operations, schema_models, package_name)
-    )
+    (output_dir / "__init__.py").write_text(render_init(models, package_name))
 
 
 def generate_all(
