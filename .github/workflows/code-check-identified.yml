@@ -24,10 +24,10 @@ jobs:
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
     - name: Setup toolchain
       uses: ./.github/actions/setup-test
-    - name: 🧪 Run integration tests
+    - name: 🧪 Run tests
       env:
         OSC_ACCESS_KEY: ${{ secrets.OSC_ACCESS_KEY }}
         OSC_SECRET_KEY: ${{ secrets.OSC_SECRET_KEY }}
         OSC_TEST_LOGIN: ${{ secrets.OSC_TEST_LOGIN }}
         OSC_TEST_PASSWORD: ${{ secrets.OSC_TEST_PASSWORD }}
-      run: make test-int
+      run: make test-lint test-typecheck test-unit test-int
