@@ -4,6 +4,7 @@ import pytest
 
 from osc_sdk_python import AsyncClient, SdkUsageError
 from osc_sdk_python.runtime.call import AsyncCall
+from osc_sdk_python.runtime.transport import DEFAULT_REQUEST_TIMEOUT
 
 
 def test_async_client_close_closes_service_clients():
@@ -54,6 +55,29 @@ class RecordingAsyncCall(AsyncCall):
         client = FakeAsyncClient(self.profile.tls_skip_verify)
         self.created_clients.append(client)
         return client
+
+
+def test_async_call_uses_default_request_timeout():
+    call = AsyncCall(access_key="ak", secret_key="sk")
+    assert call.request_timeout == DEFAULT_REQUEST_TIMEOUT
+    assert call.client.timeout.read == DEFAULT_REQUEST_TIMEOUT
+
+
+def test_async_call_honors_timeout_kwarg():
+    call = AsyncCall(access_key="ak", secret_key="sk", timeout=45)
+    assert call.request_timeout == 45
+    assert call.client.timeout.read == 45
+
+
+def test_async_client_applies_timeout_to_service_clients():
+    client = AsyncClient(access_key="ak", secret_key="sk", timeout=90)
+    try:
+        assert client.osc.call.request_timeout == 90
+        assert client.osc.call.client.timeout.read == 90
+        assert client.oks.call.request_timeout == 90
+        assert client.oks.call.client.timeout.read == 90
+    finally:
+        asyncio.run(client.close())
 
 
 def test_update_profile_recreates_async_client_for_tls_settings():

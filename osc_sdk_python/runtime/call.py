@@ -15,6 +15,7 @@ from ..exceptions import (
 )
 from .request import RequestSpec
 from .transport import (
+    DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_USER_AGENT,
     AsyncSdkTransport,
     RateLimiter,
@@ -46,6 +47,7 @@ class AsyncCall:
         self.user_agent = kwargs.pop("user_agent", DEFAULT_USER_AGENT)
         self.limiter: RateLimiter | None = limiter
         self.retry_kwargs = {}
+        self.request_timeout = kwargs.pop("timeout", DEFAULT_REQUEST_TIMEOUT)
 
         kwargs = self.update_limiter(**kwargs)
         kwargs = self.update_retry(**kwargs)
@@ -54,6 +56,7 @@ class AsyncCall:
 
     def _make_client(self):
         return httpx.AsyncClient(
+            timeout=self.request_timeout,
             verify=not self.profile.tls_skip_verify,
             transport=AsyncSdkTransport(
                 limiter=self.limiter,
