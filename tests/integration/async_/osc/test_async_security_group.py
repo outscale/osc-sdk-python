@@ -1,4 +1,5 @@
 import asyncio
+import os
 import unittest
 
 from osc_sdk_python import AsyncClient
@@ -19,6 +20,9 @@ from tests.integration.async_.helpers.async_integration_utils import (
 )
 
 
+@unittest.skipIf(
+    os.environ.get("OSC_IS_RICOCHET") == "true", "not supported by ricochet mock"
+)
 class TestAsyncSecurityGroup(unittest.TestCase):
     def test_security_group_lifecycle(self):
         async def run():

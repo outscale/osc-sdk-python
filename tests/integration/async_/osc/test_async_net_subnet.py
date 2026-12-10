@@ -1,4 +1,5 @@
 import asyncio
+import os
 import unittest
 
 from osc_sdk_python import AsyncClient
@@ -22,6 +23,9 @@ from tests.integration.async_.helpers.async_integration_utils import (
 )
 
 
+@unittest.skipIf(
+    os.environ.get("OSC_IS_RICOCHET") == "true", "not supported by ricochet mock"
+)
 class TestAsyncNetAndSubnet(unittest.TestCase):
     def test_net_and_subnet_lifecycle(self):
         async def run():

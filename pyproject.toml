@@ -1,6 +1,6 @@
 [project]
 name = "osc_sdk_python"
-version = "0.43.0"
+version = "2.0.0-alpha.1"
 description = "Outscale Gateway python SDK"
 authors = [
   { name = "Outscale SAS", email = "opensource@outscale.com" }

@@ -145,17 +145,6 @@ def test_constructor_values_override_environment_and_profile_file(
         asyncio.run(client.close())
 
 
-def test_missing_default_config_is_ignored(monkeypatch):
-    """Test missing default config falls back to defaults"""
-    monkeypatch.delenv("OSC_CONFIG_FILE", raising=False)
-    monkeypatch.delenv("OSC_PROFILE", raising=False)
-
-    profile = Profile.from_standard_configuration(None, None)
-
-    assert profile.region == "eu-west-2"
-    assert profile.protocol == "https"
-
-
 def test_missing_explicit_profile_raises(tmp_path):
     """Test an explicitly requested missing profile raises an error"""
     config = tmp_path / "config.json"

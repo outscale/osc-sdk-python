@@ -1,4 +1,5 @@
 import asyncio
+import os
 import unittest
 
 from osc_sdk_python import AsyncClient, SdkHttpError
@@ -18,6 +19,7 @@ from osc_sdk_python.generated.oks import (
 from tests.integration.helpers.integration_utils import get_tagged_name, log_test_step
 
 PROJECT_READY_STATUS = "ready"
+OKS_SUPPORTED_REGIONS = ("eu-west-2",)
 
 
 async def wait_project_ready(client, project_id):
@@ -53,6 +55,13 @@ async def delete_project_when_ready(client, project_id):
     raise AssertionError(f"OKS project {project_id} could not be deleted")
 
 
+@unittest.skipIf(
+    os.environ.get("OSC_IS_RICOCHET") == "true", "not supported by ricochet mock"
+)
+@unittest.skipIf(
+    os.environ.get("OSC_REGION", "eu-west-2") not in OKS_SUPPORTED_REGIONS,
+    "OKS is only available in eu-west-2",
+)
 class TestAsyncOksProject(unittest.TestCase):
     def test_project_lifecycle(self):
         async def run():
