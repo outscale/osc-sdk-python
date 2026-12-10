@@ -3,7 +3,7 @@ import sys
 
 sys.path.append("..")
 from osc_sdk_python import Gateway
-from requests.exceptions import HTTPError
+from osc_sdk_python._vendor.requests.exceptions import HTTPError
 
 
 class TestExcept(unittest.TestCase):

@@ -18,11 +18,7 @@ classifiers = [
     "License :: OSI Approved :: BSD License",
     "Operating System :: OS Independent"
 ]
-dependencies = [
-    "requests>=2.20.0",
-    "ruamel.yaml==0.19.1",
-    "urllib3>=1.26.0",
-]
+dependencies = []
 
 [dependency-groups]
 dev = [
@@ -37,3 +33,35 @@ Homepage = "https://github.com/outscale/osc-sdk-python"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+
+[tool.vendoring]
+destination = "osc_sdk_python/_vendor/"
+requirements = "osc_sdk_python/_vendor/vendor.txt"
+namespace = "osc_sdk_python._vendor"
+sbom-file = "osc_sdk_python/_vendor/bom.cdx.json"
+
+protected-files = ["__init__.py", "vendor.txt", "bom.cdx.json"]
+patches-dir = "tools/vendoring/patches"
+
+[tool.vendoring.transformations]
+substitute = []
+drop = [
+  # Don't include dist-info directories in the vendored code
+  "*.dist-info/",
+  # contains unnecessary scripts
+  "bin/",
+  # don't ship certifi's test suite
+  "certifi/tests/",
+]
+
+[tool.vendoring.typing-stubs]
+# ruamel's py.typed lives in ruamel/yaml/, so silence the stub generator for it
+ruamel = []
+
+[tool.vendoring.license.directories]
+"ruamel.yaml" = "ruamel"
+"ruamel_yaml" = "ruamel"
+
+[tool.ruff]
+extend-exclude = ["osc_sdk_python/_vendor"]

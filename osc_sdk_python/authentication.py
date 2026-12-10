@@ -1,9 +1,10 @@
-from requests.structures import CaseInsensitiveDict
+from osc_sdk_python._vendor.requests.structures import CaseInsensitiveDict
 import datetime
 import hashlib
 import hmac
 import base64
-import requests
+
+from osc_sdk_python._vendor import requests
 
 from .version import get_version
 from .credentials import Profile

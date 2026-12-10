@@ -1,17 +1,17 @@
-from .authentication import Authentication
-from .authentication import DEFAULT_USER_AGENT
-from .credentials import Profile
-from .requester import Requester
-from requests import Session
-from urllib3.util import parse_url
-from datetime import timedelta
-from .limiter import RateLimiter
-
 import json
 import warnings
+from datetime import timedelta
+
+from osc_sdk_python._vendor.requests import Session
+from osc_sdk_python._vendor.urllib3.util import parse_url
+
+from .authentication import DEFAULT_USER_AGENT, Authentication
+from .credentials import Profile
+from .limiter import RateLimiter
+from .requester import Requester
 
 
-class Call(object):
+class Call:
     def __init__(self, logger=None, limiter=None, **kwargs):
         self.version = kwargs.pop("version", "latest")
         self.host = kwargs.pop("host", None)

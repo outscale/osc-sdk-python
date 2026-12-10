@@ -1,0 +1,99 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.4.schema.json",
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "bom-ref:osc_sdk_python",
+      "name": "osc_sdk_python",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg:pypi/certifi@2026.7.22",
+      "name": "certifi",
+      "purl": "pkg:pypi/certifi@2026.7.22",
+      "type": "library",
+      "version": "2026.7.22"
+    },
+    {
+      "bom-ref": "pkg:pypi/charset-normalizer@3.5.1",
+      "name": "charset-normalizer",
+      "purl": "pkg:pypi/charset-normalizer@3.5.1",
+      "type": "library",
+      "version": "3.5.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/idna@3.19",
+      "name": "idna",
+      "purl": "pkg:pypi/idna@3.19",
+      "type": "library",
+      "version": "3.19"
+    },
+    {
+      "bom-ref": "pkg:pypi/requests@2.34.2",
+      "name": "requests",
+      "purl": "pkg:pypi/requests@2.34.2",
+      "type": "library",
+      "version": "2.34.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/ruamel-yaml@0.19.1",
+      "name": "ruamel-yaml",
+      "purl": "pkg:pypi/ruamel-yaml@0.19.1",
+      "type": "library",
+      "version": "0.19.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/urllib3@2.7.0",
+      "name": "urllib3",
+      "purl": "pkg:pypi/urllib3@2.7.0",
+      "type": "library",
+      "version": "2.7.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "pkg:pypi/certifi@2026.7.22",
+        "pkg:pypi/charset-normalizer@3.5.1",
+        "pkg:pypi/idna@3.19",
+        "pkg:pypi/requests@2.34.2",
+        "pkg:pypi/ruamel-yaml@0.19.1",
+        "pkg:pypi/urllib3@2.7.0"
+      ],
+      "ref": "bom-ref:osc_sdk_python"
+    },
+    {
+      "ref": "pkg:pypi/certifi@2026.7.22"
+    },
+    {
+      "ref": "pkg:pypi/charset-normalizer@3.5.1"
+    },
+    {
+      "ref": "pkg:pypi/idna@3.19"
+    },
+    {
+      "ref": "pkg:pypi/requests@2.34.2"
+    },
+    {
+      "ref": "pkg:pypi/ruamel-yaml@0.19.1"
+    },
+    {
+      "ref": "pkg:pypi/urllib3@2.7.0"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "bom-ref:osc_sdk_python",
+      "name": "osc_sdk_python",
+      "type": "library"
+    },
+    "tools": [
+      {
+        "name": "vendoring",
+        "version": "1.4.0"
+      }
+    ]
+  },
+  "specVersion": "1.4",
+  "version": 1
+}

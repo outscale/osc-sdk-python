@@ -1,6 +1,6 @@
 import unittest
 import sys
-import requests
+from osc_sdk_python._vendor import requests
 
 sys.path.append("..")
 from osc_sdk_python import Gateway

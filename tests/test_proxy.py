@@ -23,7 +23,7 @@ class TestProxySupport(unittest.TestCase):
                 class FakeAdapter:
                     def send(self, request, **kwargs):
                         captured_proxies.append(kwargs.get("proxies"))
-                        import requests
+                        from osc_sdk_python._vendor import requests
 
                         resp = requests.Response()
                         resp.status_code = 200
@@ -57,7 +57,7 @@ class TestProxySupport(unittest.TestCase):
                 class FakeAdapter:
                     def send(self, request, **kwargs):
                         captured_proxies.append(kwargs.get("proxies"))
-                        import requests
+                        from osc_sdk_python._vendor import requests
 
                         resp = requests.Response()
                         resp.status_code = 200
