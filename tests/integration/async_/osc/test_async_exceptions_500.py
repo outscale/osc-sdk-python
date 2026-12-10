@@ -31,6 +31,9 @@ class Send500(BaseHTTPRequestHandler):
         )
 
 
+@unittest.skipIf(
+    os.environ.get("OSC_IS_RICOCHET") == "true", "this test is flaky on ricochet mock"
+)
 @unittest.skip("this test is flaky")
 class TestAsyncServerError(unittest.TestCase):
     @classmethod

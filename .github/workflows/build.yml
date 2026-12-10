@@ -30,8 +30,9 @@ jobs:
     environment: auto-build
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-    - uses: chainguard-dev/actions/setup-gitsign@3e76343fe029f8e2a10bfbec0da8f437e5dab7a5 # main
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Install uv
       uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
     - name: Set up Python
@@ -58,8 +59,8 @@ jobs:
           Outscale API version: ${{ env.api_version }}
           OKS API URL: ${{ env.oks_api_url }}
         title: "SDK-V2 v${{ env.sdk_version }} (${{ env.service }})"
-        base: feat/async-typed-sdk
-        branch: auto-build/async-typed-sdk-${{ env.service }}-${{ env.sdk_version }}
+        base: v2
+        branch: auto-build/v2-${{ env.service }}-${{ env.sdk_version }}
         token: "${{ env.token }}"
         labels: "kind/feature"
       env:

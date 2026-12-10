@@ -1,4 +1,5 @@
 import asyncio
+import os
 import unittest
 
 from osc_sdk_python import AsyncClient
@@ -30,6 +31,9 @@ from tests.integration.async_.helpers.async_integration_utils import (
 )
 
 
+@unittest.skipIf(
+    os.environ.get("OSC_IS_RICOCHET") == "true", "not supported by ricochet mock"
+)
 class TestAsyncLoadBalancerBackend(unittest.TestCase):
     def test_load_balancer_backend_lifecycle(self):
         async def run():

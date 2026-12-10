@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 import pytest
 
@@ -6,6 +7,9 @@ from osc_sdk_python import AsyncClient, SdkClientError
 from osc_sdk_python.generated.osc import ReadVmsRequest
 
 
+@pytest.mark.skipif(
+    os.environ.get("OSC_IS_RICOCHET") == "true", reason="not supported by ricochet mock"
+)
 def test_invalid_credentials_raise_http_error():
     """Test invalid credentials are rejected by the API in the async client"""
 
