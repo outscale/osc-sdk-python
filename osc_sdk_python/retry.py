@@ -1,8 +1,10 @@
-import requests
-import time
 import random
-from requests.exceptions import JSONDecodeError
-from .problem import ProblemDecoder, LegacyProblemDecoder, LegacyProblem, Problem
+import time
+
+from osc_sdk_python._vendor import requests
+from osc_sdk_python._vendor.requests.exceptions import JSONDecodeError
+
+from .problem import LegacyProblem, LegacyProblemDecoder, Problem, ProblemDecoder
 
 MAX_RETRIES = 3
 RETRY_BACKOFF_FACTOR = 1.0
@@ -23,9 +25,7 @@ class Retry:
 
         # Extract all retry parameters
         self.attempt: int = int(self.request_kwargs.pop("attempt", 0))
-        self.max_retries: int = int(
-            self.request_kwargs.pop("max_retries", MAX_RETRIES)
-        )
+        self.max_retries: int = int(self.request_kwargs.pop("max_retries", MAX_RETRIES))
         self.backoff_factor: float = float(
             self.request_kwargs.pop("backoff_factor", RETRY_BACKOFF_FACTOR)
         )

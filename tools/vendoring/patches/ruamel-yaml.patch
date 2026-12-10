@@ -1,0 +1,12 @@
+diff --git a/osc_sdk_python/_vendor/ruamel/yaml/main.py b/osc_sdk_python/_vendor/ruamel/yaml/main.py
+--- a/osc_sdk_python/_vendor/ruamel/yaml/main.py
++++ b/osc_sdk_python/_vendor/ruamel/yaml/main.py
+@@ -8,7 +8,7 @@
+ from importlib import import_module
+ 
+ 
+-import ruamel.yaml
++import ruamel
+ from ruamel.yaml.error import UnsafeLoaderWarning, YAMLError  # NOQA
+ 
+ from ruamel.yaml.tokens import *  # NOQA

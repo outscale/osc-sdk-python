@@ -1,7 +1,11 @@
 import pytest
-import requests
+from osc_sdk_python._vendor import requests
 from unittest.mock import Mock, patch
-from requests.exceptions import RequestException, HTTPError, ConnectionError
+from osc_sdk_python._vendor.requests.exceptions import (
+    RequestException,
+    HTTPError,
+    ConnectionError,
+)
 
 from osc_sdk_python.retry import Retry
 

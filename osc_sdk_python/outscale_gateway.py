@@ -3,7 +3,7 @@ import sys
 import warnings
 from datetime import timedelta
 
-import ruamel.yaml
+from osc_sdk_python._vendor.ruamel.yaml import YAML
 
 from .call import Call
 from .limiter import RateLimiter
@@ -129,7 +129,7 @@ class BaseAPI:
         deprecated_actions = set()
         try:
             with open(input_file, "r") as fi:
-                yaml = ruamel.yaml.YAML(typ="safe")
+                yaml = YAML(typ="safe")
                 content = yaml.load(fi.read())
         except Exception as err:
             print(f"Problem reading {input_file}:{err!s}")
@@ -176,7 +176,7 @@ class BaseAPI:
         dir_path = os.path.join(os.path.dirname(__file__))
         yaml_file = os.path.abspath(f"{dir_path}/resources/gateway_errors.yaml")
         with open(yaml_file, "r") as yam:
-            yaml = ruamel.yaml.YAML(typ="safe")
+            yaml = YAML(typ="safe")
             self.gateway_errors = yaml.load(yam.read())
 
     def _check_parameters_type(self, action_structure, input_structure):
