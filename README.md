@@ -23,7 +23,7 @@
 - [Requirements](#-requirements)
 - [Installation](#-installation)
 - [Configuration](#-configuration)
-- [Usage](#-usage)
+- [Usage](#usage)
 - [Examples](#-examples)
 - [Known Issues & Troubleshooting](#-known-issues--troubleshooting)
 - [License](#-license)
@@ -38,10 +38,8 @@
 It allows you to:
 
 - Configure multiple profiles through environment variables or credential files.
-- Use the asynchronous `AsyncClient` for all SDK calls.
-- Customize retry and rate-limit behavior.
-- Use SDK-managed authentication, retry, and rate limiting through httpx.
-- Enable detailed request logging.
+- Call OUTSCALE APIs with the async `AsyncClient` (OSC, OKS, and other services).
+- Customize retry, rate limiting, and request logging.
 
 You will need an Outscale account and API credentials. If you do not have one yet, please visit the [Outscale website](https://outscale.com/).
 
@@ -58,28 +56,24 @@ You will need an Outscale account and API credentials. If you do not have one ye
 
 ## ⚙ Installation
 
-### Option 1: Install from PyPI
-
-Install the pre-built Python package:
+Build and install from the **`v2`** branch:
 
 ```bash
-pip install osc-sdk-python
-````
-
-### Option 2: Install from source
-
-Clone the repository and build the package:
-
-```bash
-git clone https://github.com/outscale/osc-sdk-python.git
+git clone -b v2 https://github.com/outscale/osc-sdk-python
 cd osc-sdk-python
 make package
 ```
 
-Then install the built wheel:
+Then install the built wheel (version matches `osc_sdk_python/VERSION`):
 
 ```bash
-pip install dist/osc_sdk_python-0.43.0-py3-none-any.whl
+pip install dist/osc_sdk_python-*.whl
+```
+
+For local development without installing the wheel:
+
+```bash
+pip install -e .
 ```
 
 ---
@@ -104,11 +98,11 @@ export OSC_SECRET_KEY=<SECRET_KEY>
 
 # optional:
 export OSC_REGION=<REGION>              # default: eu-west-2
-export OSC_MAX_RETRIES=<INT>            # default: 3
-export OSC_RETRY_BACKOFF_FACTOR=<FLOAT> # default: 1.0
-export OSC_RETRY_BACKOFF_JITTER=<FLOAT> # default: 3.0
-export OSC_RETRY_BACKOFF_MAX=<FLOAT>    # default: 30
+export OSC_PROTOCOL=<PROTOCOL>          # default: https
+export OSC_CONFIG_FILE=<PATH>           # default: ~/.osc/config.json
 ```
+
+Retry and rate-limit settings are not environment variables; pass them to `AsyncClient` (see [Retry Options](#retry-options) and [Rate Limit Options](#rate-limit-options)).
 
 ### Credentials files
 
@@ -168,9 +162,11 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
+---
+
 ### Usage
 
-Use `AsyncClient` for all SDK calls:
+Use `AsyncClient` for SDK calls:
 
 ```python
 import asyncio
@@ -249,6 +245,7 @@ from osc_sdk_python import AsyncClient
 client = AsyncClient(
     limiter_max_requests=20,
     limiter_window=5,
+    timeout=60,  # optional; default 60 seconds per request
 )
 ```
 
@@ -267,38 +264,6 @@ async def main():
     except SdkError as err:
         print(err)
 ```
-
-### HTTP Transport Behavior
-
-Authentication, retry, rate limiting, and API error handling are integrated into the SDK httpx layer:
-
-* `SdkAuth` signs outgoing requests and also supports OKS and basic authentication.
-* `AsyncSdkTransport` applies rate limiting, retries, and SDK error conversion.
-
-Most users do not need to instantiate these classes directly. Configure behavior through `AsyncClient` options:
-
-```python
-import asyncio
-
-from osc_sdk_python import AsyncClient
-
-
-async def main():
-    async with AsyncClient(
-        profile="default",
-        max_retries=5,
-        retry_backoff_factor=0.5,
-        limiter_max_requests=20,
-        limiter_window=5,
-    ) as client:
-        vms = await client.osc.read_vms()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-For custom httpx integrations, the transport components are available from `osc_sdk_python.runtime.transport`.
 
 More usage patterns and logging examples are documented in:
 
@@ -337,6 +302,6 @@ See [LICENSE](./LICENSE) for full details.
 
 ## 🤝 Contributing
 
-We welcome contributions!
+We welcome contributions to SDK V2 on the **`v2`** branch.
 
-Please read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a pull request.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request. Run `make test-lint`, `make test-typecheck`, and `make test-unit` locally; integration tests need Outscale credentials (see CONTRIBUTING).
