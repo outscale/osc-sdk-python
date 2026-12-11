@@ -91,7 +91,7 @@ User code
   -> httpx transport
   -> authentication, retry, rate limiting
   -> response decoding
-  -> Pydantic typed response or compatibility dict response
+  -> Pydantic typed response
 ```
 
 The SDK is split into three main areas:
@@ -402,13 +402,20 @@ The service endpoint model is important for multi-service support because each n
 
 The runtime uses the async httpx transport.
 
+`AsyncClient` (via `AsyncCall`) accepts transport-related keyword arguments. These are **not** read from environment variables; use constructor kwargs:
+
+- `max_retries`, `retry_backoff_factor`, `retry_backoff_jitter`, `retry_backoff_max` (defaults in `runtime.transport`).
+- `limiter_max_requests`, `limiter_window` (seconds).
+- `timeout` — per-request httpx timeout in seconds (default `60`).
+- `user_agent` — optional override of the default `osc-sdk-python/<version>` header.
+
 Shared transport behavior includes:
 
 - Rate limiting before requests.
 - Retry policy with max retries, exponential backoff, jitter, and `Retry-After` support.
 - Client/server HTTP error conversion into SDK exceptions.
 - Transport error wrapping.
-- TLS verification settings from the profile.
+- TLS verification settings from the profile (`tls_skip_verify`).
 - `trust_env=False` to avoid implicit environment proxy behavior unless the SDK chooses to support it explicitly.
 
 Async uses `AsyncSdkTransport`.
@@ -449,10 +456,15 @@ The repository separates tests by behavior area:
 
 ```text
 tests/
-  async_/
-    osc/
-    oks/
+  integration/
+    async_/
+      osc/
+      oks/
   unit/
+    config/
+    codegen/
+    runtime/
+    spec/
 ```
 
 Testing should cover:
@@ -512,7 +524,6 @@ Compatibility rules:
   6. SDK defaults, for example `protocol="https"` and `region="eu-west-2"`.
 - Release generation currently uses `--skip-overlay` for OSC and OKS until overlays are redesigned and validated.
 - Async profile or credential updates could be improved: `AsyncCall.update_profile()` recreates the underlying httpx.AsyncClient without explicitly closing the previous instance. Since AsyncClient requires await client.aclose(), consider introducing an async update_profile() method or another lifecycle mechanism to ensure the previous client is cleaned up safely. Also add test for it.
-- Retry environment variables such as `OSC_MAX_RETRIES`, `OSC_RETRY_BACKOFF_FACTOR`, `OSC_RETRY_BACKOFF_JITTER`, and `OSC_RETRY_BACKOFF_MAX` are documented in the README but are not currently wired into the SDK runtime. Retry configuration currently works through constructor arguments only, so environment variable support should be fixed or the documentation should be corrected.
 - The generator could be improved to emit already well-formatted code so post-generation Ruff formatting is a small safety.
 
 ## 22. Summary
