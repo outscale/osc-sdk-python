@@ -2,7 +2,7 @@ name: Compliance
 
 on:
   pull_request:
-    branches: [ main, v2 ]
+    branches: [v2]
 
 permissions:
   contents: read

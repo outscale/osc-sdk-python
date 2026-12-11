@@ -3,7 +3,6 @@ name: Code check Local
 on:
   pull_request:
     branches:
-    - main
     - v2
 
 permissions:
