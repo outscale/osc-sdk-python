@@ -3,7 +3,6 @@ name: Code check On outscale
 on:
   pull_request:
     branches:
-      - main
       - v2
 
 permissions:
