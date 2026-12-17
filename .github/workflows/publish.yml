@@ -2,7 +2,7 @@ name: osc-sdk-python pip publishing
 
 on:
   release:
-    types: [released]
+    types: [published]
 
 permissions:
   contents: read
