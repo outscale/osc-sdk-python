@@ -11,7 +11,9 @@ permissions:
 
 jobs:
   code-check:
-    runs-on: [authenticated, Linux]
+    runs-on:
+      group: sdk
+      labels: [authenticated, linux]
     if: "! contains(github.event.pull_request.labels.*.name, 'dependencies')"
     steps:
       - name: 🔒🧹 Setup Vault & Frieza
@@ -19,7 +21,7 @@ jobs:
         uses: outscale/.github/vault-frieza-clean@eb7bd1e0360703d0ad355bce46029ae8d49bac04
         with:
           vault_role: outscale-osc-sdk-python
-          osc_account: elm
+          osc_account: loquat
 
       - name: ⬇️ Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
